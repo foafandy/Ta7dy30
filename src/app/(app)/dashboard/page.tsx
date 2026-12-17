@@ -2,11 +2,11 @@ import Link from "next/link";
 import { all, get } from "@/lib/db";
 import { requireClient } from "@/lib/auth";
 import { getLocale } from "@/lib/locale";
-import { makeT, pick, statusKey } from "@/lib/i18n";
+import { makeT, pick, refundStateKey, statusKey } from "@/lib/i18n";
 import { computeSummary, pct } from "@/lib/adherence";
 import { dayTasks, dayIndexOf, getLatestEnrollment, getLiveEnrollment } from "@/lib/plans";
 import { ensureDailyReminders, ensureMilestoneNotifications } from "@/lib/notifications";
-import { Bars, MetricBar, Notice, PageHeader, Ring, Stat, StatusBadge } from "@/components/ui";
+import { Bars, MetricBar, Money, Notice, PageHeader, Ring, Stat, StatusBadge } from "@/components/ui";
 import { IconArrow, IconCamera, IconCheck, IconDumbbell, IconList } from "@/components/icons";
 
 export const dynamic = "force-dynamic";

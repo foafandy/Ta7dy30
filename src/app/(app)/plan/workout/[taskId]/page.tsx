@@ -149,10 +149,10 @@ export default async function WorkoutDetailPage({
         <section className="card">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="h2">{t("analysis.title")}</h2>
-            <StatusBadge status={submission.status} label={t(statusKey(submission.status))} />
+            <StatusBadge status={submission!.status} label={t(statusKey(submission!.status))} />
           </div>
           <p className="mt-1 text-[11px] text-muted">
-            {t("plan.submittedOn", { date: new Date(submission.submitted_at).toLocaleString(locale) })} ·{" "}
+            {t("plan.submittedOn", { date: new Date(submission!.submitted_at).toLocaleString(locale) })} ·{" "}
             {locale === "ar" ? "المجموعات" : "Sets"}: {declared.sets ?? "—"} ·{" "}
             {locale === "ar" ? "التكرارات" : "Reps"}: {declared.reps ?? "—"}
           </p>
@@ -183,11 +183,11 @@ export default async function WorkoutDetailPage({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs font-semibold text-sand">{t("analysis.verdict")}</p>
                 <StatusBadge
-                  status={analysis.verdict ?? "Under Review"}
+                  status={analysis!.verdict ?? "Under Review"}
                   label={
-                    analysis.verdict === "Verified"
+                    analysis!.verdict === "Verified"
                       ? t("analysis.verified")
-                      : analysis.verdict === "Rejected"
+                      : analysis!.verdict === "Rejected"
                         ? t("analysis.rejected")
                         : t("analysis.needsReview")
                   }
@@ -196,31 +196,31 @@ export default async function WorkoutDetailPage({
               <dl className="mt-3 grid gap-2 text-[11px] text-muted sm:grid-cols-2">
                 <div className="flex justify-between gap-3">
                   <dt>{t("analysis.provider")}</dt>
-                  <dd className="text-sand">{analysis.provider}</dd>
+                  <dd className="text-sand">{analysis!.provider}</dd>
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt>{t("meal.confidence")}</dt>
-                  <dd className="text-sand tabular-nums">{analysis.confidence ?? "—"}%</dd>
+                  <dd className="text-sand tabular-nums">{analysis!.confidence ?? "—"}%</dd>
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt>{t("admin.reviews.detected")}</dt>
-                  <dd className="text-sand">{analysis.detected_exercise ?? "—"}</dd>
+                  <dd className="text-sand">{analysis!.detected_exercise ?? "—"}</dd>
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt>{locale === "ar" ? "مطابقة التمرين" : "Exercise match"}</dt>
-                  <dd className="text-sand tabular-nums">{analysis.match_score ?? "—"}%</dd>
+                  <dd className="text-sand tabular-nums">{analysis!.match_score ?? "—"}%</dd>
                 </div>
               </dl>
-              {analysis.message ? (
-                <p className="mt-2 text-[11px] leading-relaxed text-muted">{analysis.message}</p>
+              {analysis!.message ? (
+                <p className="mt-2 text-[11px] leading-relaxed text-muted">{analysis!.message}</p>
               ) : null}
             </div>
           ) : null}
 
-          {submission.review_note ? (
+          {submission!.review_note ? (
             <div className="mt-3">
-              <Notice tone={submission.status === "Rejected" ? "danger" : "good"}>
-                {submission.review_note}
+              <Notice tone={submission!.status === "Rejected" ? "danger" : "good"}>
+                {submission!.review_note}
               </Notice>
             </div>
           ) : null}

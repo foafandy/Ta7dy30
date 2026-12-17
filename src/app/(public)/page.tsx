@@ -2,10 +2,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { getLocale } from "@/lib/locale";
-import { makeT } from "@/lib/i18n";
+import { makeT, pick } from "@/lib/i18n";
 import { getConfig } from "@/lib/adherence";
 import { Brand, LocaleSwitch } from "@/components/shell";
-import { IconArrow, IconCamera, IconShield, IconSpark } from "@/components/icons";
+import { IconArrow, IconCamera, IconCheck, IconShield, IconSpark } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,17 @@ export default async function WelcomePage() {
   const locale = await getLocale();
   const t = makeT(locale);
   const config = getConfig();
-  const levels: never[] = [];
+  // Kept empty because challenge selection is now automatic after registration.
+  const levels: Array<{
+    id: string;
+    code: string;
+    title_en: string;
+    title_ar: string;
+    description_en: string;
+    description_ar: string;
+    duration_days: number;
+    weekly_training_days: number;
+  }> = [];
 
   const steps = [
     ["welcome.step1.t", "welcome.step1.b"],

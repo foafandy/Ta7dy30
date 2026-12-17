@@ -229,24 +229,24 @@ export default async function MealDetailPage({
             <div className="rounded-xl border border-line bg-ink/40 px-5 py-4 text-center">
               <p className="text-[10px] uppercase tracking-[0.14em] text-muted">{t("meal.compliance")}</p>
               <p className="mt-1 text-3xl font-extrabold text-mint tabular-nums">
-                {analysis.compliance_pct != null ? `${analysis.compliance_pct}%` : "—"}
+                {analysis!.compliance_pct != null ? `${analysis!.compliance_pct}%` : "—"}
               </p>
-              <p className="mt-1 text-[10px] text-muted">{t("analysis.provider")}: {analysis.provider}</p>
+              <p className="mt-1 text-[10px] text-muted">{t("analysis.provider")}: {analysis!.provider}</p>
             </div>
             <div className="space-y-2">
-              {analysis.confidence != null ? (
+              {analysis!.confidence != null ? (
                 <MetricBar
                   label={t("meal.confidence")}
-                  value={analysis.confidence}
-                  detail={`${analysis.confidence}%`}
+                  value={analysis!.confidence ?? 0}
+                  detail={`${analysis!.confidence}%`}
                 />
               ) : null}
               <div className="grid grid-cols-2 gap-2 text-[11px] text-muted sm:grid-cols-4">
                 {[
-                  [t("common.kcal"), analysis.calories],
-                  [t("plan.protein"), analysis.protein_g],
-                  [t("plan.carbs"), analysis.carbs_g],
-                  [t("plan.fat"), analysis.fat_g],
+                  [t("common.kcal"), analysis!.calories],
+                  [t("plan.protein"), analysis!.protein_g],
+                  [t("plan.carbs"), analysis!.carbs_g],
+                  [t("plan.fat"), analysis!.fat_g],
                 ].map(([label, value]) => (
                   <div key={String(label)} className="rounded-lg border border-line bg-[var(--color-sand)]/[0.03] px-2 py-1.5">
                     <p className="text-[9px] uppercase tracking-wider text-muted">{label}</p>
@@ -259,19 +259,19 @@ export default async function MealDetailPage({
             </div>
           </div>
 
-          {analysis.status !== "completed" ? (
+          {analysis!.status !== "completed" ? (
             <div className="mt-3">
-              <Notice tone={analysis.status === "unavailable" ? "info" : "warn"}>
-                {analysis.status === "unavailable"
+              <Notice tone={analysis!.status === "unavailable" ? "info" : "warn"}>
+                {analysis!.status === "unavailable"
                   ? t("meal.aiUnavailable")
-                  : analysis.status === "failed"
+                  : analysis!.status === "failed"
                     ? locale === "ar"
                       ? "تعذّر التحليل الآلي لهذه الصورة، أدخل المكوّنات يدويًا."
                       : "Automated analysis failed for this photo. Enter the items manually."
                     : t("meal.lowConfidence")}
               </Notice>
             </div>
-          ) : (analysis.confidence ?? 0) < 60 ? (
+          ) : (analysis!.confidence ?? 0) < 60 ? (
             <div className="mt-3">
               <Notice tone="warn">{t("meal.lowConfidence")}</Notice>
             </div>
@@ -327,14 +327,14 @@ export default async function MealDetailPage({
       ) : null}
 
       {false && submission?.review_note ? (
-        <Notice tone={submission.status === "Rejected" ? "danger" : "good"}>{submission.review_note}</Notice>
+        <Notice tone={submission!.status === "Rejected" ? "danger" : "good"}>{submission!.review_note}</Notice>
       ) : null}
 
-      {false && submission && analysis && (canConfirm || submission.status === "Under Review") ? (
+      {false && submission && analysis && (canConfirm || submission!.status === "Under Review") ? (
         <section className="card">
           <MealItemsEditor
             initial={editorInitial}
-            submissionId={submission.id}
+            submissionId={submission!.id}
             taskId={task!.task_id}
             disabled={!canConfirm}
             labels={{
