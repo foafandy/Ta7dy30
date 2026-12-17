@@ -1,11 +1,17 @@
 import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import crypto from "node:crypto";
 
 export const DATA_DIR = process.env.DATA_DIR
   ? path.resolve(process.env.DATA_DIR)
-  : path.join(process.cwd(), "data");
+  : process.env.VERCEL
+    // Vercel's deployment directory is read-only at runtime. The temporary
+    // directory keeps the serverless function from failing during startup;
+    // persistent production data should eventually move to a hosted database.
+    ? path.join(os.tmpdir(), "ta7dy30-data")
+    : path.join(process.cwd(), "data");
 export const UPLOAD_DIR = path.join(DATA_DIR, "uploads");
 
 function createDb() {
