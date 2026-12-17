@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #eef3f0;
+  --color-surface: #e7efea;
+  --color-panel: #ffffff;
+  --color-panel-2: #f7faf8;
+  --color-line: #e0e9e3;
+  --color-mint: #0f7c4b;
+  --color-leaf: #0a5f3a;
+  --color-sand: #10231a;
+  --color-muted: #5c746a;
+  --color-amber: #a86510;
+  --color-danger: #c73f3f;
+  --font-sans: "Manrope", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif;
+  --radius-card: 1.25rem;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  background: var(--color-ink);
+  color-scheme: light;
+}
+
+body {
+  background:
+    radial-gradient(1100px 620px at 85% -10%, rgba(15, 124, 75, 0.08), transparent 60%),
+    radial-gradient(900px 520px at -10% 10%, rgba(15, 124, 75, 0.05), transparent 55%),
+    var(--color-ink);
+  color: var(--color-sand);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+}
+
+::selection {
+  background: rgba(15, 124, 75, 0.18);
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}
+
+input[type="file"] {
+  color: var(--color-muted);
+}
+
+@layer components {
+  .card {
+    @apply rounded-[var(--radius-card)] border border-[var(--color-line)] bg-[var(--color-panel)] p-5 shadow-[0_1px_2px_rgba(16,35,26,0.04),0_10px_28px_-20px_rgba(16,35,26,0.22)];
+  }
+  .card-tight {
+    @apply rounded-2xl border border-[var(--color-line)] bg-[var(--color-panel)] p-4 shadow-[0_1px_2px_rgba(16,35,26,0.03)];
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 bg-[var(--color-mint)] text-white shadow-[0_8px_20px_-12px_rgba(15,124,75,0.8)] hover:bg-[var(--color-leaf)] active:scale-[0.99];
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 border border-[var(--color-line)] bg-[var(--color-panel)] text-[var(--color-sand)] hover:border-[var(--color-mint)]/50 hover:text-[var(--color-mint)] hover:bg-[var(--color-panel-2)];
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 border border-[var(--color-danger)]/30 bg-[var(--color-danger)]/8 text-[var(--color-danger)] hover:bg-[var(--color-danger)]/15;
+  }
+  .btn-sm {
+    @apply px-3.5 py-1.5 text-xs;
+  }
+  .input {
+    @apply w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-panel)] px-3.5 py-2.5 text-sm text-[var(--color-sand)] outline-none transition placeholder:text-[var(--color-muted)]/60 focus:border-[var(--color-mint)]/60 focus:ring-2 focus:ring-[var(--color-mint)]/12;
+  }
+  .label {
+    @apply mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted)];
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-[var(--color-line)] bg-[var(--color-panel-2)] px-2.5 py-1 text-[11px] font-medium text-[var(--color-muted)];
+  }
+  .eyebrow {
+    @apply text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--color-mint)];
+  }
+  .h1 {
+    @apply text-3xl font-extrabold tracking-tight text-[var(--color-sand)] sm:text-4xl;
+  }
+  .h2 {
+    @apply text-xl font-bold tracking-tight text-[var(--color-sand)];
+  }
+  .h3 {
+    @apply text-base font-semibold text-[var(--color-sand)];
+  }
+  .muted {
+    @apply text-sm text-[var(--color-muted)];
+  }
+  .table-row {
+    @apply border-b border-[var(--color-line)] last:border-0;
+  }
+}
+
+.scroll-x {
+  scrollbar-width: none;
+}
+.scroll-x::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}

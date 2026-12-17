@@ -1,0 +1,200 @@
+تقرير فحص محرك تحليل وضعية الجسم بالذكاء الاصطناعي
+التاريخ: 2026-11-23
+
+نطاق الفحص
+---------
+تم فحص المشروع الموجود في:
+/Users/fouad/Downloads/fenexura clintes/ta7dy30
+
+اسم المشروع في package.json هو ta7dy30. لم أجد إعدادات أو ملفات تشير إلى
+MYSENEB تحديدًا. لم يتم تعديل ملفات المشروع أو تثبيت حزم أو إعادة بناء التطبيق
+أثناء هذا الفحص.
+
+الخلاصة
+-------
+محرك تحليل الوضعية موجود جزئيًا في الكود، لكنه غير مُهيأ حاليًا:
+
+- يوجد محول HTTP جاهز للاتصال بخدمة تحليل خارجية، لكن لا توجد خدمة Python/FastAPI
+  أو نقطة نهاية فعلية داخل المشروع.
+- يوجد محول MediaPipe أولي، لكن الحزمة @mediapipe/tasks-vision غير موجودة في
+  package.json أو package-lock.json، ولم يوجد ملف نموذج pose_landmarker_lite.task
+  داخل المشروع.
+- لا يظهر أن POSE_SERVICE_URL أو MEDIAPIPE_POSE_MODEL مُعرّفان في إعدادات التشغيل
+  التي أبلغ عنها النظام.
+- لم يُعثر على ffmpeg في PATH على الجهاز الحالي. تحليل الفيديو يحتاجه قبل إرسال
+  الإطارات إلى أي محرك وضعية.
+
+مصدر رسالة عدم الإعداد
+----------------------
+الدالة poseEngineStatus() في:
+src/lib/verification/pose.ts:198
+
+تعيد الرسالة:
+No POSE_SERVICE_URL or MEDIAPIPE_POSE_MODEL configured
+
+تُعرض الرسالة في صفحة مراجعات الإدارة:
+src/app/(admin)/admin/reviews/page.tsx:36
+
+وعند رفع فيديو بلا محرك مُهيأ، يحفظ النظام نتيجة غير متاحة ويوجهها للمراجعة
+البشرية، بدل اختلاق نتيجة:
+src/lib/verification/workout.ts:41
+
+مسار تحليل الفيديو والملفات المسؤولة
+-------------------------------------
+1. uploadWorkoutAction
+   src/app/actions/client.ts:308
+   يستقبل ملف الفيديو وبيانات المجموعات والتكرارات.
+
+2. uploadWorkoutProof
+   src/lib/submissions.ts:745
+   يتحقق من المهمة، يخزن الملف، يسجل بيانات الأصالة، ثم يستدعي التحليل.
+
+3. saveUpload
+   src/lib/storage.ts:49
+   يخزن الوسائط على نظام الملفات المحلي. حد الفيديو 60 ميجابايت.
+
+4. analyzeWorkoutSubmission
+   src/lib/submissions.ts:578
+   يقرأ الفيديو من التخزين المحلي ويرسل البيانات إلى خط التحقق.
+
+5. runWorkoutPipeline
+   src/lib/verification/engine.ts:161
+   ينشئ سجل التحقق ثم يستدعي تحليل التمرين مباشرة.
+
+6. verifyWorkout
+   src/lib/verification/workout.ts:41
+   يختار محرك الوضعية للفيديو، يستخرج الإطارات، ثم يحللها. أما الصور الثابتة
+   فتستخدم محرك الرؤية العام، وليس محرك الوضعية.
+
+7. extractFrames
+   src/lib/verification/pose.ts:61
+   يشغل ffmpeg لاستخراج صور JPEG بمعدل إطار كل ثانيتين. الافتراضي 8 إطارات،
+   والعدد محصور بين 2 و24.
+
+8. المحللات والحسابات
+   MediaPipePoseAnalyzer: src/lib/verification/pose.ts:107
+   HttpPoseAnalyzer: src/lib/verification/pose.ts:159
+   getPoseAnalyzer: src/lib/verification/pose.ts:186
+   readMovement: src/lib/verification/pose.ts:281
+   movementToExercises: src/lib/verification/pose.ts:306
+
+تستنتج الحسابات الحالية نمطًا مبسطًا من القرفصاء أو ثني المرفق، وتقدّر
+التكرارات ومطابقة التمرين. لا يعتمد التحقق على وجود landmarks فقط؛ توجد شروط
+للمطابقة والثقة والتكرارات ونتيجة الأصالة. الحالات غير الكافية تظل للمراجعة
+البشرية.
+
+إعدادات البيئة المتوقعة
+-----------------------
+المتغيرات موثقة في docs/ai-verification.md، لكنها غير مدرجة حاليًا في
+.env.example:
+
+POSE_ENGINE=auto
+  القيم الموثقة: auto أو mediapipe أو http أو none.
+  يقبل الكود أيضًا disabled.
+
+POSE_SERVICE_URL=https://<host>/<exact-endpoint>
+  رابط POST كامل؛ لا يضيف الكود مسارًا مثل /analyze تلقائيًا.
+
+POSE_SERVICE_TOKEN=<secret>
+  اختياري. عند وجوده، يرسل التطبيق:
+  Authorization: Bearer <secret>
+
+MEDIAPIPE_POSE_MODEL=/path/to/pose_landmarker_lite.task
+  مسار ملف النموذج عند استخدام MediaPipe محليًا.
+
+POSE_FRAME_COUNT=8
+  عدد الإطارات المطلوب افتراضيًا.
+
+FFMPEG_PATH=/path/to/ffmpeg
+  اختياري؛ إذا لم يُحدد، يبحث التطبيق عن ffmpeg في PATH.
+
+اختيار المحرك يعتمد على POSE_ENGINE ووجود الإعدادات. في الوضع الافتراضي auto،
+تُستخدم خدمة HTTP عند وجود POSE_SERVICE_URL، وإلا يُستخدم MediaPipe عند وجود
+MEDIAPIPE_POSE_MODEL. عند عدم وجود الاثنين، لا يوجد محلل.
+
+عقد خدمة HTTP الخارجية
+----------------------
+يرسل HttpPoseAnalyzer طلب POST إلى POSE_SERVICE_URL:
+
+Content-Type: application/json
+Authorization: Bearer <POSE_SERVICE_TOKEN>  (إذا تم ضبط الرمز)
+
+الطلب:
+{
+  "frames": [
+    {
+      "t": 0,
+      "image_base64": "<JPEG base64>",
+      "mime": "image/jpeg"
+    }
+  ]
+}
+
+الاستجابة المتوقعة:
+{
+  "frames": [
+    {
+      "t": 0,
+      "landmarks": [
+        { "x": 0.5, "y": 0.4, "z": 0.1, "visibility": 0.98 }
+      ]
+    }
+  ]
+}
+
+ينبغي أن تكون landmarks بترتيب MediaPipe القياسي ذي 33 نقطة؛ الكود يستخدم
+المؤشرات 11 و13 و15 للمرفق، و23 و25 و27 للركبة. يرسل التطبيق JPEGs بترميز
+Base64، ويوقف طلب الخدمة بعد 120 ثانية. لا تتطلب مكالمة الخادم إلى الخادم
+إعداد CORS في المتصفح.
+
+ملاحظة على MediaPipe المحلي
+---------------------------
+المحول موجود، لكن الاعتمادات والنموذج غير موجودين في المشروع. كما يمرر الكود
+كائن Buffer مباشرة إلى landmarker.detect()، ويعتبره مصدر صورة صالحًا. هذا
+الافتراض لم يتم التحقق منه في بيئة التشغيل المستهدفة؛ يجب اختباره أو تحويل
+الإطار إلى نوع الصورة الذي تقبله نسخة MediaPipe المستخدمة.
+
+البنية الحالية وقيود النشر
+---------------------------
+- المشروع مضبوط كتطبيق Next.js تقليدي على Node.js (next dev / next start)،
+  وليس كتطبيق Cloudflare Worker في الملفات الموجودة.
+- يستخدم قاعدة SQLite أصلية better-sqlite3 وملفات محلية تحت DATA_DIR/uploads.
+- يعتمد مسار الفيديو على child_process لتشغيل ffmpeg، وعلى fs وos وpath لإنشاء
+  وقراءة وحذف ملفات مؤقتة.
+- حد Server Actions مضبوط على 60 ميجابايت في next.config.ts، ويتوافق مع حد رفع
+  الفيديو في storage.ts.
+- التحليل يعمل بشكل متزامن ضمن طلب رفع الفيديو؛ سجلات ai_verification_jobs
+  تحفظ الحالة لكنها لا تنشئ عامل Queue أو مهمة خلفية مستقلة.
+- مهلة ffmpeg هي 60 ثانية، ومهلة خدمة HTTP هي 120 ثانية.
+- لم يتم العثور على إعداد Wrangler أو OpenNext أو Cloudflare adapter في المشروع؛
+  لا يمكن من الملفات وحدها إثبات ما إذا كانت Cloudflare مجرد Proxy أم منصة
+  تشغيل التطبيق.
+
+يمكن لـCloudflare Worker إجراء fetch خارجي عبر HTTPS إلى خدمة FastAPI عامة
+وقابلة للوصول. لكن هذا لا يجعل خط الفيديو الحالي متوافقًا تلقائيًا مع Workers:
+تشغيل ffmpeg الفرعي، نظام الملفات المحلي، وbetter-sqlite3 لا يتوفر كما هو في
+بيئة Worker.
+
+خطوات التنفيذ المقترحة داخل المشروع الحالي
+-------------------------------------------
+1. تأكيد أن تطبيق Next.js يعمل على Node.js، سواء مباشرة أو خلف Cloudflare كـ
+   Proxy. إذا كان التطبيق يعمل مباشرة كـWorker، فيلزم تعديل بنية معالجة الفيديو.
+
+2. توفير ffmpeg على خادم Node وضبط FFMPEG_PATH عند الحاجة. لا يستطيع محول HTTP
+   تحليل الفيديو دون استخراج الإطارات أولًا.
+
+3. نشر نقطة نهاية FastAPI حقيقية عبر HTTPS، تستقبل العقد أعلاه وتعيد landmarks
+   حقيقية بالترتيب المطلوب. لا توجد حاليًا شيفرة Python أو endpoint داخل المشروع.
+
+4. ضبط POSE_ENGINE=http وPOSE_SERVICE_URL على الرابط الكامل، وضبط
+   POSE_SERVICE_TOKEN إذا كان endpoint يتطلب مصادقة.
+
+5. التأكد من أن خادم Node يستطيع إجراء اتصال HTTPS صادر إلى خدمة FastAPI، وأن
+   الخدمة تقبل حجم JSON الناتج من Base64 وتستجيب ضمن مهلة 120 ثانية.
+
+6. اختبار رفع فيديو حقيقي والتحقق من استخراج الإطارات، طلب الخدمة، بيانات
+   landmarks، وسجل workout_analysis_results. لا ينبغي اعتماد التحليل لمجرد
+   نجاح الاتصال؛ القرار النهائي يمر عبر قواعد المطابقة والمراجعة الحالية.
+
+7. إذا تجاوزت مدة المعالجة حدود الاستضافة، يلزم نقل التحليل إلى Queue/عامل
+   خلفي. هذا التغيير لم يُنفذ في المشروع الحالي.

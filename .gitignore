@@ -1,0 +1,11 @@
+.env*
+!.env.example
+node_modules/
+.next/
+data/*.db
+data/*.db-*
+data/uploads/
+data/admin-credentials.txt
+*.DS_Store
+tsconfig.tsbuildinfo
+*.log
