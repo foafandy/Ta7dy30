@@ -65,11 +65,6 @@ export default async function LoginPage({
           </Link>
         </p>
       </div>
-      <p className="mt-6 text-center text-[11px] leading-relaxed text-muted">
-        {locale === "ar"
-          ? "حساب المدير يُنشأ تلقائيًا عند أول تشغيل، وتُكتب بياناته في data/admin-credentials.txt"
-          : "The admin account is bootstrapped on first run; credentials are written to data/admin-credentials.txt"}
-      </p>
     </div>
   );
 }
